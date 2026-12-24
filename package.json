@@ -1,0 +1,8 @@
+{
+  "name": "merry-christmas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A lively 3D Christmas village at Gardens by the Bay",
+  "scripts": { "start": "python3 -m http.server 8080", "test": "node tests/logic.test.mjs" }
+}
