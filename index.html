@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas from Gardens by the Bay</title>
+<meta name="claude:search" content="An interactive 3D Christmas village set among the Supertrees of Gardens by the Bay, Singapore. A simulated crowd walks, shops, skates, rides and throws snowballs while Santa's sleigh flies overhead calling ho ho ho. A cartoon family of four wanders through it, with a lion dance, a snow-blowing Merlion, otters, a countdown and greeting cards to send. Night scene with fairy lights, snow, fireworks and carols; orbit, visit places or follow a visitor.">
+<meta name="description" content="A lively 3D Christmas village among the Supertrees, with Santa overhead.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1a52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Sansita+Swashed:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body class="intro">
+<canvas id="view" aria-label="3D Christmas village. Drag to look around, pinch or scroll to zoom, tap a visitor to meet them."></canvas>
+<div id="bubble" role="status" hidden></div>
+
+<main id="welcome">
+  <h1 id="hello">Merry Christmas</h1>
+  <p id="hello-text">from the Supertrees at Gardens by the Bay, Singapore</p>
+  <p id="hello-from" hidden></p>
+  <button id="enter" disabled>Lighting the lights…</button>
+  <button id="quiet" class="plain" hidden>Enter without sound</button>
+</main>
+
+<header id="top">
+  <strong>Merry Christmas</strong>
+  <span id="stats"></span>
+</header>
+<div id="side">
+  <button id="count" aria-label="Countdown. Tap for fireworks."><small id="count-to"></small><b id="count-time"></b></button>
+  <button id="b-family"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M2.5 19c0-4 2.5-6 5.5-6s5.5 2 5.5 6M14 14c3.5-1.2 7 .8 7 5"/></svg>Find us</button>
+</div>
+<div id="tags" aria-hidden="true"></div>
+<div id="toast" role="status" hidden><span></span><button hidden>Watch</button></div>
+<div id="banner" hidden></div>
+
+<aside id="card" hidden aria-live="polite">
+  <button class="close" aria-label="Close" data-close="card"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="card-title"></h2><p id="card-text"></p><p id="card-more"></p><button id="card-go"></button>
+</aside>
+
+<section id="places" class="sheet" hidden aria-label="Places">
+  <button class="close" aria-label="Close" data-close="places"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Where to?</h2><button id="b-tour" aria-pressed="false">Take the tour</button><div id="place-list"></div>
+</section>
+
+<section id="sendcard" class="sheet" hidden aria-label="Send a card">
+  <button class="close" aria-label="Close" data-close="sendcard"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Send a card</h2>
+  <p>They open the link, Santa greets them by name, and your message welcomes them in.</p>
+  <label for="c-to">To</label><input id="c-to" maxlength="24" placeholder="Grandma" autocomplete="off">
+  <label for="c-from">From</label><input id="c-from" maxlength="24" placeholder="The four of us" autocomplete="off">
+  <label for="c-msg">Message</label><input id="c-msg" maxlength="90" value="Wishing you joy, good food and a wonderful 2027." autocomplete="off">
+  <div class="row"><button id="c-copy" class="main">Copy link</button><button id="c-try" class="plain">See it first</button></div>
+  <output id="c-link" for="c-to c-from c-msg"></output><p id="c-note" class="note"></p>
+</section>
+
+<section id="settings" class="sheet" hidden aria-label="Settings">
+  <button class="close" aria-label="Close" data-close="settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Set the scene</h2>
+  <label for="crowd">Visitors <output id="crowd-out"></output></label><input id="crowd" type="range" min="40" max="240" step="4">
+  <label for="snow">Snowfall <output id="snow-out"></output></label><input id="snow" type="range" min="0" max="100" step="5">
+  <label for="night">Sky <output id="night-out"></output></label><input id="night" type="range" min="0" max="100" step="5">
+  <label class="check"><input id="glow" type="checkbox"> Soft glow around lights (turn off if it feels slow)</label>
+  <div class="row"><button id="s-check" class="main">Sound check</button><button id="s-year" class="plain">Preview New Year</button></div>
+  <p id="s-result" class="note" role="status"></p>
+  <h3>Family names</h3>
+  <div class="names"><input id="n-dad" maxlength="16" aria-label="Dad’s name" placeholder="Dad"><input id="n-mum" maxlength="16" aria-label="Mum’s name" placeholder="Mum"><input id="n-girl" maxlength="16" aria-label="Big sister’s name" placeholder="Big sister"><input id="n-boy" maxlength="16" aria-label="Little brother’s name" placeholder="Little brother"></div>
+  <p class="note">Kept on this device only.</p>
+  <button id="reset" class="plain">Reset settings</button>
+</section>
+
+<nav id="bar" aria-label="Village controls">
+  <button id="b-places"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.500C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Places</button>
+  <button id="b-santa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 16C6 8 11 4 15 5c3 1 4 5 4 9M4 16h16v3H4z"/><circle cx="19.5" cy="15" r="1.6"/></svg>Santa</button>
+  <button id="b-show"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M18.4 5.6l-2.9 2.9M8.5 15.5l-2.9 2.9"/></svg>Fireworks</button>
+  <button id="b-card"><svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg>Card</button>
+  <button id="b-sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>Sound</button>
+  <button id="b-settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Scene</button>
+</nav>
+<div id="fail" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
