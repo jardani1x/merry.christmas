@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     c = b.new_context(viewport={'width': 390, 'height': 780} if phone else {'width': 1200, 'height': 720}, has_touch=phone, is_mobile=phone, device_scale_factor=1)
     p = c.new_page(); errs = []; p.on('console', lambda m: errs.append(m.text) if m.type in ('error', 'warning') and 'GPU stall' not in m.text else None); p.on('pageerror', lambda e: errs.append('PAGE ' + str(e)))
     p.route('**/three@0.170.0/**', cdn); p.route('**fonts.g**', lambda r: r.abort()); p.add_init_script('window.__hold=true')
-    p.goto(f'http://127.0.0.1:{srv.server_port}/'); p.wait_for_function('window.__village', timeout=90000)
+    p.goto(f'http://127.0.0.1:{srv.server_port}/'); p.wait_for_function('window.__village', timeout=120000)
     for a in views:
         v, _, s = a.partition(':'); s = float(s or 4)
         if v == 'intro': p.evaluate("()=>{for(let i=0;i<60;i++)__village.step(.05);__village.render()}")
@@ -22,6 +22,8 @@ with sync_playwright() as pw:
             p.evaluate("()=>document.body.classList.contains('intro')&&document.getElementById('quiet').click()")
             if v == 'santa': p.evaluate("()=>document.getElementById('b-santa').click()")
             elif v == 'fireworks': p.evaluate("()=>{__village.go('overview');document.getElementById('b-show').click()}")
+            elif v == 'family': p.evaluate("()=>document.getElementById('b-family').click()")
+            elif v == 'seated': p.evaluate("()=>{const V=__village;V.view.mode='free';for(let i=0;i<900&&V.crowd.family.some(a=>a.place?.id!=='mission'||a.state!=='ride');i++)V.step(.05);V.findFamily()}")
             elif v == 'mbs': p.evaluate("()=>{__village.view.mode='free';__village.view.fly=null;__village.cam.position.set(20,34,-60);__village.ctl.target.set(0,30,20)}")
             else: p.evaluate("v=>{__village.view.mode='free';__village.go(v)}", v)
             p.evaluate("s=>{for(let i=0;i<s*20;i++)__village.step(.05);__village.render()}", s)

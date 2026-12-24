@@ -14,14 +14,14 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .intro :is(#top,#bar){display:none}
 #welcome h1{font-size:clamp(46px,11vw,104px);text-shadow:0 3px 0 var(--red),0 6px 26px #0b0a35}
 #welcome p{font-size:clamp(17px,2.4vw,21px);margin:16px 0 0;max-width:26ch;text-wrap:balance;text-shadow:0 1px 10px #0b0a35}
-#enter,#card-go{background:var(--red);color:#fff;border-radius:999px;padding:14px 30px}
+#enter,#card-go,.main,#b-tour{background:var(--red);color:#fff;border-radius:999px;padding:14px 30px}
 #enter{margin-top:auto;font-size:19px;min-height:58px;box-shadow:0 0 0 4px #fff3,0 10px 30px #0b0a3599}
 #enter:disabled{background:#443f86;cursor:progress}
 .plain{padding:8px 14px;text-decoration:underline;text-underline-offset:4px}
 
 #top{position:fixed;left:16px;top:calc(12px + var(--t));pointer-events:none;text-shadow:0 1px 8px #0b0a35,0 0 2px #0b0a35;z-index:2}
 #top strong{display:block;font-size:26px}
-#stats{font-size:14px;font-weight:700}
+#stats{font-size:14px;font-weight:700;white-space:pre-line}
 
 #bar{position:fixed;left:50%;translate:-50% 0;bottom:calc(12px + var(--b));display:flex;gap:2px;padding:6px;border-radius:22px;background:var(--pane);z-index:4;max-width:calc(100vw - 16px)}
 #bar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;padding:8px 13px;border-radius:16px;min-width:56px}
@@ -47,3 +47,22 @@ h2{font-size:24px;padding-right:44px}
 #bubble{position:fixed;left:0;top:0;background:#fff;color:var(--red);font-size:clamp(19px,3.4vw,28px);padding:10px 18px 12px;border-radius:24px;max-width:min(300px,72vw);text-align:center;pointer-events:none;z-index:2;will-change:transform}
 .intro #bubble{visibility:hidden}
 #fail{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:30px;background:var(--night);z-index:9;font-size:18px}
+
+#hello-from{font-weight:800}
+.intro :is(#side,#tags,#toast){display:none}
+#side{position:fixed;right:12px;top:calc(12px + var(--t));display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:2}
+#side button{background:var(--pane);border-radius:16px;padding:8px 13px}
+#count{line-height:1.15;text-align:right}#count small{display:block;font-size:13px;font-weight:700;color:#ffe59a}#count b{font-size:17px;font-variant-numeric:tabular-nums}
+#b-family{display:flex;gap:8px;align-items:center}
+#tags span{position:fixed;left:0;top:0;padding:2px 9px 3px;border-radius:99px;background:#fffaf0;color:#2a1c50;font-size:13px;font-weight:800;white-space:nowrap;will-change:transform}
+#toast{position:fixed;left:50%;translate:-50% 0;top:calc(124px + var(--t));width:max-content;max-width:calc(100vw - 24px);display:flex;gap:6px;align-items:center;background:#fffaf0;color:#2a1c50;border-radius:18px;padding:4px 16px;min-height:44px;font-weight:700;z-index:4}
+#toast button{color:var(--red);padding:0 6px}
+#banner{position:fixed;inset:16vh 16px auto;text-align:center;font:800 clamp(44px,11vw,110px)/1 "Sansita Swashed",Georgia,serif;text-shadow:0 3px 0 var(--red),0 8px 30px #0b0a35;pointer-events:none;z-index:2}
+#b-tour{margin-top:12px;padding:10px 22px}#b-tour[aria-pressed=true]{background:var(--gold);color:#2a1c50}
+.main{padding:10px 22px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.sheet>p{margin:6px 0 0}.note{font-size:14px;color:#d9d4f4}h3{margin:18px 0 6px;font-size:16px}
+#sendcard label{display:block;margin-top:12px;font-weight:700}
+.sheet input:not([type]),.names input{width:100%;min-height:44px;font:inherit;color:#241a4a;background:#fffaf0;border:0;border-radius:12px;padding:8px 12px}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#c-link{display:block;margin-top:12px;font-size:13px;overflow-wrap:anywhere;color:#ffe59a;max-height:4.5em;overflow:auto;user-select:all;-webkit-user-select:all}
+@media(max-width:440px){#top strong{font-size:22px}#stats{display:block;max-width:44vw;line-height:1.3}}

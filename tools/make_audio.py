@@ -13,7 +13,7 @@ Setup:
   https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
   python tools/make_audio.py --model-dir <folder with those two files>
 """
-import argparse, pathlib, subprocess, tempfile
+import argparse, json, pathlib, subprocess, tempfile
 import numpy as np, soundfile as sf, pyworld as pw
 from scipy.signal import butter, sosfilt, fftconvolve
 
@@ -138,13 +138,15 @@ WISH_CH = "C F D G E F G C".split()
 ROOT = dict(C=48, D=50, E=52, F=53, G=43, A=45)
 TRIAD = dict(C=(60,64,67), D=(62,66,69), E=(64,68,71), F=(60,65,69), G=(59,62,67), A=(60,64,69))
 
+NOTES = []                                                       # (seconds, midi note, beats), for the lights to follow
+
 def play(track, at, tune, chords, bpm, meter, pickup=0, repeat=2):
     b = 60 / bpm
     for r in range(repeat):
         t = at
         for m, d in tune:
             if m:
-                mix(track, bell(m), t, .5)
+                mix(track, bell(m), t, .5); NOTES.append((round(t, 3), m, round(d * b, 3)))
                 if r: mix(track, bell(m + 12, 1, .5), t, .16); mix(track, bell(m - 12, 1.2, .3), t, .22)
             t += d * b
         for i, c in enumerate(chords):
@@ -183,6 +185,18 @@ def murmur(tts, secs=9.0):
     y = np.concatenate([x, x]); y = filt(filt(y, "lowpass", 1700), "highpass", 180)
     return y[n:]
 
+def lion_drum():
+    """Two bars of lion-dance drum and cymbals, looping"""
+    beat = 60 / 126; n = int(8 * beat * SR); x = np.zeros(n + SR)
+    def drum(f, g):
+        t = np.arange(int(.45 * SR)) / SR; return g * (np.sin(2 * np.pi * (f * t + 26 * (1 - np.exp(-t * 26)) / 26)) * np.exp(-9 * t) + .25 * filt(rng.normal(size=len(t)), "lowpass", 2400) * np.exp(-55 * t))
+    def rim(): t = np.arange(int(.06 * SR)) / SR; return .5 * np.sin(2 * np.pi * 1900 * t) * np.exp(-90 * t)
+    def cymbal(d): t = np.arange(int(d * SR)) / SR; return fade(filt(rng.normal(size=len(t)), "highpass", 4200) * np.exp(-t * 3.2 / d) + .2 * sum(np.sin(2 * np.pi * f * t) for f in (3170, 4630, 5510)) * np.exp(-t * 5 / d), .001, .03)
+    for q in (0, 1, 1.5, 2, 3, 3.5, 4, 4.25, 4.5, 4.75, 5, 5.5, 6, 7): mix(x, drum(78 if q % 2 == 0 else 104, 1 if q % 1 == 0 else .7), q * beat)
+    for q in (.5, 2.5, 6.5, 7.5): mix(x, rim(), q * beat)
+    for q in range(8): mix(x, cymbal(.42 if q % 2 == 0 else .16), q * beat, .17)
+    y = x[:n]; y[:SR] += x[n:]; return y
+
 def effects():
     t = np.arange(int(.9 * SR)) / SR
     save("ding", bell(88, .9) * .8 + np.concatenate([np.zeros(int(.09 * SR)), bell(93, .81)]), "64k")
@@ -208,8 +222,11 @@ def main():
     save("merry", echo(np.concatenate([H, gap, santa_line(tts, "Merry Christmas!", 138)])))
     save("singapore", echo(np.concatenate([santa_line(tts, "Merry Christmas, Singapore!", 136), gap, hohoho(src, laugh)])))
     save("goodnight", echo(np.concatenate([santa_line(tts, "Merry Christmas to all, and to all a good night!", 130), gap, H])))
+    save("newyear", echo(np.concatenate([H, gap, santa_line(tts, "Happy New Year!", 140)])))
     if a.voice_only: return
-    save("carols", carols(), "96k"); save("sleighbells", sleigh_loop(), "64k"); save("murmur", murmur(tts), "56k")
+    c = carols(); save("carols", c, "96k"); (OUT / "carols.json").write_text(json.dumps(dict(length=round(len(c) / SR, 3), notes=NOTES), separators=(",", ":")))
+    save("liondrum", lion_drum(), "80k"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "1", "-b:a", "32k", str(OUT / "silence.mp3")], check=True)
+    save("sleighbells", sleigh_loop(), "64k"); save("murmur", murmur(tts), "56k")
     effects()
 
 if __name__ == "__main__":
